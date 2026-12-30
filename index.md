@@ -22,3 +22,7 @@ Sigue las seis lecciones en orden. Los ejemplos usan el subconjunto de Blood que
   <li><a href="{{ item.ruta | relative_url }}">{{ item.titulo }}</a><p>{{ item.tema }}</p></li>
 {% endfor %}
 </ol>
+
+## Otros cursos
+
+[Mr.Mars Python](https://cosmos2614.github.io/Mr.Mars-Python/)
