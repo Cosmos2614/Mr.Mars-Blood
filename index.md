@@ -18,7 +18,7 @@ Curso independiente de iniciación a Blood. Usaremos la versión **0.0.28** como
 
 Cada lección enlaza a una lectura oficial, destaca la idea que necesitas para el ejercicio y ofrece una solución razonada en español.
 
-1. **[Primer programa](#leccion-1--tu-primer-proyecto).** Crear el proyecto y usar `blood check`, `blood run` y `blood test`.
+1. **[Primer programa](#primer-programa).** Crear el proyecto y usar `blood check`, `blood run` y `blood test`.
 2. **[Valores, tipos y funciones](02-valores-y-funciones.html).** Distinguir entre copiar un valor, transferirlo y consultarlo temporalmente.
 3. **[Condiciones y colecciones](03-condiciones-y-colecciones.html).** Recorrer una lista sin perder de vista quién posee sus datos y cuándo termina una consulta.
 4. **[Propiedad y préstamos](04-propiedad-de-la-memoria.html).** Practicar con `move` y `view`, entender la vida útil de los valores e interpretar un error del compilador.
@@ -32,6 +32,7 @@ Empieza con una función que compara dos palabras. Amplíala para recorrer una l
 **Pregunta de memoria.** Si el resultado es una vista de una palabra, ¿qué dato debe seguir disponible hasta que termines de mostrarla? Si necesitas conservar el resultado independientemente de la lista, explica por qué elegirías un resultado propio.
 
 ## Lección 1 · Tu primer proyecto
+{: #primer-programa}
 
 > **Secuencia de lectura:** crea el proyecto, comprueba los errores y luego ejecútalo para observar su salida.
 
