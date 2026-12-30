@@ -22,3 +22,6 @@ summary { cursor: pointer }
 :focus-visible { outline: 3px solid #ffd096; outline-offset: 4px }
 .skip:not(:focus) { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px }
 .skip:focus { display: inline-block; margin: .5rem 1rem }
+.brand { display: inline-flex; align-items: center; gap: .55rem }
+.brand-logo { flex: none; --red: #fa5054; --brand-bg: #22181e }
+.brand .brand-name { color: inherit }
