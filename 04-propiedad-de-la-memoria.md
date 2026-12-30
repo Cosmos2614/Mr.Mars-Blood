@@ -8,6 +8,12 @@ permalink: /04-propiedad-de-la-memoria.html
 
 **Objetivo.** Identificar quién posee un valor, cuándo se transfiere y cuándo una vista todavía lo necesita.
 
+## Lectura guiada
+
+> **Una vista presta acceso a un valor. El valor debe seguir vivo mientras uses esa vista.**
+
+[Leer la referencia oficial de propiedad y préstamos](https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/references/language.md#values-and-ownership-zero-rc)
+
 ## Propiedad, movimiento y préstamo
 
 - **Propiedad.** El propietario controla la vida del valor. Blood usa reglas de propiedad y préstamos para gestionar la memoria sin un recolector de basura.

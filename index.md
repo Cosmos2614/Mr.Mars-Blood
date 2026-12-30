@@ -16,12 +16,14 @@ Curso independiente de iniciación a Blood. Usaremos la versión **0.0.28** como
 
 ## Temario
 
-1. **Primer programa.** Crear el proyecto y usar `blood check`, `blood run` y `blood test`.
-2. **Valores, tipos y funciones.** Distinguir entre copiar un valor, transferirlo y consultarlo temporalmente.
-3. **Condiciones y colecciones.** Recorrer una lista sin perder de vista quién posee sus datos y cuándo termina una consulta.
+Cada lección enlaza a una lectura oficial, destaca la idea que necesitas para el ejercicio y ofrece una solución razonada en español.
+
+1. **[Primer programa](#leccion-1--tu-primer-proyecto).** Crear el proyecto y usar `blood check`, `blood run` y `blood test`.
+2. **[Valores, tipos y funciones](02-valores-y-funciones.html).** Distinguir entre copiar un valor, transferirlo y consultarlo temporalmente.
+3. **[Condiciones y colecciones](03-condiciones-y-colecciones.html).** Recorrer una lista sin perder de vista quién posee sus datos y cuándo termina una consulta.
 4. **[Propiedad y préstamos](04-propiedad-de-la-memoria.html).** Practicar con `move` y `view`, entender la vida útil de los valores e interpretar un error del compilador.
-5. **Efectos tipados y errores.** Distinguir la lógica que analiza datos de la entrada y salida que los obtiene o muestra.
-6. **Pruebas y proyecto final.** Construir un analizador de palabras por terminal y comprobar los casos normales y límite.
+5. **[Efectos tipados y errores](05-efectos-y-errores.html).** Distinguir la lógica que analiza datos de la entrada y salida que los obtiene o muestra.
+6. **[Pruebas y proyecto final](06-pruebas-y-proyecto.html).** Construir un analizador de palabras por terminal y comprobar los casos normales y límite.
 
 ## Proyecto · Analizador de palabras
 
@@ -30,6 +32,10 @@ Empieza con una función que compara dos palabras. Amplíala para recorrer una l
 **Pregunta de memoria.** Si el resultado es una vista de una palabra, ¿qué dato debe seguir disponible hasta que termines de mostrarla? Si necesitas conservar el resultado independientemente de la lista, explica por qué elegirías un resultado propio.
 
 ## Lección 1 · Tu primer proyecto
+
+> **Secuencia de lectura:** crea el proyecto, comprueba los errores y luego ejecútalo para observar su salida.
+
+[Guía oficial de instalación y primeros pasos](https://github.com/anomalyco/blood/tree/v0.0.28#readme) · [Ejemplo oficial de saludo](https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/examples/hello.blood)
 
 **Objetivo.** Crear un proyecto de ejemplo y distinguir entre comprobarlo, probarlo y ejecutarlo.
 
