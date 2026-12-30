@@ -1,0 +1,17 @@
+{% assign current = page.leccion | minus: 1 %}
+{% assign previous = current | minus: 1 %}
+{% assign following = current | plus: 1 %}
+<nav class="lesson-nav" aria-label="Navegación entre lecciones">
+  {% if current > 0 %}
+    {% assign item = site.data.lecciones[previous] %}
+    <a class="action-link" rel="prev" href="{{ item.ruta | relative_url }}">← Anterior<span>{{ item.titulo }}</span></a>
+  {% else %}
+    <a class="action-link" href="{{ '/#temario' | relative_url }}">← Volver al temario</a>
+  {% endif %}
+  {% if following < site.data.lecciones.size %}
+    {% assign item = site.data.lecciones[following] %}
+    <a class="action-link primary" rel="next" href="{{ item.ruta | relative_url }}">Siguiente →<span>{{ item.titulo }}</span></a>
+  {% else %}
+    <a class="action-link primary" href="{{ '/#temario' | relative_url }}">Terminar y volver al temario</a>
+  {% endif %}
+</nav>

@@ -1,5 +1,6 @@
 ---
 layout: curso
+leccion: 5
 title: Efectos tipados y errores
 permalink: /05-efectos-y-errores.html
 ---
@@ -15,6 +16,34 @@ Resumen en español de la referencia oficial de Blood 0.0.28. [Abrir la sección
 ## Explicación
 
 En el ejemplo oficial, `main` requiere `std.sys.Stdio` para escribir y puede propagar `std.sys.IoError`. El signo `?` propaga el fallo de la escritura al llamador. `greet` solo construye el texto.
+
+## Ejemplo completo en la terminal
+
+`mensaje` solamente construye un texto. `mostrar` declara que necesita el servicio de salida `Stdio` y que puede fallar con `IoError`. El `?` propaga el error de escritura a quien hizo la llamada. Probar `mensaje` solo requiere comprobar el texto devuelto.
+
+```blood
+namespace efectos
+
+fn mensaje(puntos: u64) -> str {
+    "Puntos: $puntos"
+}
+
+fn mostrar(texto: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$texto\n")?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    mostrar(mensaje(7))
+}
+
+test "prepara el mensaje sin escribir en la terminal" {
+    assert mensaje(7) == "Puntos: 7"
+}
+```
+
+Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `Puntos: 7`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+
+**Prueba un cambio.** Cambia el valor pasado a `mensaje` dentro de `main`. La salida cambiará, pero la prueba seguirá comprobando el caso con siete puntos. La terminal web permite recorrer este flujo y el compilador oficial valida las declaraciones de efectos.
 
 ## Practica
 

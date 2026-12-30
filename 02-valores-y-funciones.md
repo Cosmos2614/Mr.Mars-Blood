@@ -1,5 +1,6 @@
 ---
 layout: curso
+leccion: 2
 title: Valores, tipos y funciones
 permalink: /02-valores-y-funciones.html
 ---
@@ -15,6 +16,31 @@ Resumen en español de la referencia oficial de Blood 0.0.28. [Abrir la sección
 ## Explicación
 
 En el ejemplo oficial, `greet(name: str) -> str` recibe un texto y devuelve un saludo. La expresión final `"hello, $name"` construye ese resultado. La función deja que otra parte del programa decida si lo muestra.
+
+## Ejemplo completo en la terminal
+
+La función recibe un número entero sin signo (`u64`) y devuelve otro del mismo tipo. Dentro de `main`, `let puntos` guarda el resultado para reutilizarlo. Cambia el argumento de `doblar` y observa que puede producir un resultado distinto sin cambiar cómo se calcula.
+
+```blood
+namespace valores
+
+fn doblar(cantidad: u64) -> u64 {
+    cantidad * 2
+}
+
+pub fn main() {
+    let puntos = doblar(6)
+    dbg(puntos)
+}
+
+test "dobla seis" {
+    assert doblar(6) == 12
+}
+```
+
+Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `12`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+
+**Prueba un cambio.** Cambia `6` por `0` en la llamada de `main`. El valor que muestra debe ser `0`. La prueba de `doblar(6)` debe seguir pasando porque es una llamada distinta.
 
 ## Practica
 

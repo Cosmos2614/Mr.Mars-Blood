@@ -1,5 +1,6 @@
 ---
 layout: curso
+leccion: 4
 title: Propiedad de la memoria en Blood
 permalink: /04-propiedad-de-la-memoria.html
 ---
@@ -43,6 +44,38 @@ fn longer(x: str, y: str) -> view str {
 ```
 
 Con `longer("orbit", "sun")`, la vista se refiere a `"orbit"`. La función puede devolver una de sus entradas sin crear otra cadena.
+
+## Ejemplo completo en la terminal
+
+La función `ver` devuelve una vista de su argumento. Al crear `copia` con `.to_owned()`, obtienes un texto independiente que sigue disponible después de mover `original`. Puedes comparar el resultado con una versión que guarda directamente la vista.
+
+```blood
+namespace propiedad
+
+fn ver(texto: str) -> view str {
+    texto
+}
+
+fn longitud_copiada() -> u64 {
+    let original = "Marte"
+    let vista = ver(original)
+    let copia = vista.to_owned()
+    let _ = move original
+    copia.len()
+}
+
+pub fn main() {
+    dbg(longitud_copiada())
+}
+
+test "la copia sobrevive al movimiento" {
+    assert longitud_copiada() == 5
+}
+```
+
+Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `5`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+
+**Prueba un cambio.** Cambia `let copia = vista.to_owned()` por `let copia = vista`. El intérprete señalará que la nueva vista sigue dependiendo de `original`.
 
 ## Reto · Pronostica el error
 

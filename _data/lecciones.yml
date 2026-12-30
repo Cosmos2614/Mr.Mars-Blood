@@ -1,0 +1,18 @@
+- titulo: Tu primer saludo
+  ruta: /01-primer-programa.html
+  tema: Cambia un texto y ejecuta tu primer programa en el navegador.
+- titulo: Valores, tipos y funciones
+  ruta: /02-valores-y-funciones.html
+  tema: Aprende a recibir datos y devolver un resultado.
+- titulo: Condiciones y colecciones
+  ruta: /03-condiciones-y-colecciones.html
+  tema: Toma decisiones y recorre un rango de números.
+- titulo: Propiedad y préstamos
+  ruta: /04-propiedad-de-la-memoria.html
+  tema: Descubre qué pasa cuando mueves un valor que una vista todavía usa.
+- titulo: Efectos tipados y errores
+  ruta: /05-efectos-y-errores.html
+  tema: Separa el cálculo de la salida por terminal.
+- titulo: Pruebas y proyecto final
+  ruta: /06-pruebas-y-proyecto.html
+  tema: Construye un analizador de palabras y prueba los casos límite.

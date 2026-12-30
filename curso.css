@@ -46,3 +46,27 @@ summary { cursor: pointer }
 .terminal-actions button:disabled { opacity: .65; cursor: default }
 .blood-terminal h2 { margin: .8rem 0 .4rem; font-size: 1.2rem }
 #blood-output { min-height: 4rem; max-height: 18rem; white-space: pre-wrap; overflow-wrap: anywhere }
+
+@font-face { font-family: Outfit; src: url('assets/Outfit.woff2') format('woff2'); font-weight: 100 900; font-display: swap }
+@font-face { font-family: Plex; src: url('assets/Plex.woff2') format('woff2'); font-display: swap }
+:root { font-family: Outfit, system-ui, sans-serif }
+code, .blood-terminal textarea { font-family: Plex, ui-monospace, monospace }
+.course-hero { display: grid; grid-template-columns: minmax(0, 1fr) clamp(100px, 23vw, 165px); align-items: center; gap: 1rem; padding: 1.5rem; border: 1px solid #63414b; border-radius: 1.1rem; background: linear-gradient(130deg,#231920,#381e2b); }
+.hero-rocket .brand-logo { width: 100%; height: auto; --brand-bg: #381e2b }
+.course-lessons { padding-inline-start: 1.6rem }
+.course-lessons li { padding: .8rem 1rem; margin-block: .5rem; border: 1px solid #63414b; border-radius: .7rem; background: #22181e; }
+.course-lessons a { font-weight: 650 }
+.course-lessons p { margin: .2rem 0 0 }
+.action-link { display: inline-block; padding: .65rem 1rem; border: 1px solid #8e6874; border-radius: .65rem; background: #271d26; font-weight: 650; }
+.action-link.primary { color: #28151a; background: #ffb6a8; border-color: #ffb6a8; }
+.lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; width: auto; margin: 3rem 0 0; border-top: 1px solid #63414b; }
+.lesson-nav span { display: block; font-size: .92em; font-weight: 500; }
+.token.comment { color: #a7b3c9 }
+.token.keyword { color: #d7acff }
+.token.string { color: #a5e8b3 }
+.token.number,.token.boolean { color: #ffd196 }
+.token.function,.token.builtin { color: #9edbff }
+.token.operator,.token.punctuation { color: #c3cee2 }
+@media (max-width: 430px) {
+  .course-hero { grid-template-columns: minmax(0, 1fr) 64px; padding: 1rem; }
+}

@@ -8,24 +8,19 @@
   <link rel="icon" type="image/png" href="{{ '/assets/mars-192.png' | relative_url }}">
   <link rel="apple-touch-icon" href="{{ '/assets/mars-192.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/curso.css' | relative_url }}">
+  <script defer data-manual src="{{ '/assets/prism-core.min.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/prism-blood.js' | relative_url }}"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header><nav aria-label="Principal">
-    <a class="brand" href="{{ '/' | relative_url }}"><svg viewBox="0 0 64 58" width="38" height="35" class="brand-logo" aria-hidden="true">
- <circle cx="28" cy="29" r="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="123 24" transform="rotate(32 28 29)"/>
- <path d="M6 33Q-8 56 32 35" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
- <path d="M26 30Q22 31 16 39L25 37L24 45L33 36Z" fill="var(--red)"/>
- <g transform="rotate(51 42 21)">
- <path d="M34 22Q27 25 29 36L36 31H48L55 36Q56 24 49 22" fill="var(--red)"/>
- <path d="M42 -1Q30 11 35 31H49Q54 11 42 -1" fill="currentColor"/>
- <circle cx="42" cy="15" r="4.3" fill="var(--brand-bg)"/>
- <path d="M36 6Q38 2 42 -1Q46 2 48 6Z" fill="var(--red)"/>
- </g></svg><span class="brand-name">Mr.Mars <span>Blood</span></span></a>
+    <a class="brand" href="{{ '/' | relative_url }}">{% include cohete.html %}<span class="brand-name">Mr.Mars <span>Blood</span></span></a>
     <a href="{{ '/#temario' | relative_url }}">Temario</a>
     <a href="{{ '/terminal.html' | relative_url }}">Terminal</a>
-    <a href="{{ '/04-propiedad-de-la-memoria.html' | relative_url }}">Memoria</a>
   </nav></header>
-  <main id="contenido" tabindex="-1">{{ content }}</main>
+  <main id="contenido" tabindex="-1">
+    {{ content }}
+    {% if page.leccion %}{% include lessons-nav.html %}{% endif %}
+  </main>
 </body>
 </html>

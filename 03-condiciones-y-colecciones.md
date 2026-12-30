@@ -1,5 +1,6 @@
 ---
 layout: curso
+leccion: 3
 title: Condiciones y colecciones
 permalink: /03-condiciones-y-colecciones.html
 ---
@@ -15,6 +16,38 @@ Resumen en español de la referencia oficial de Blood 0.0.28. [Abrir la sección
 ## Explicación
 
 El ejemplo `biggest_or` comienza con un valor de referencia en `best`. Cada vez que encuentra un valor mayor, actualiza `best`. El parámetro `d` actúa como un mínimo para el resultado en todas las entradas.
+
+## Ejemplo completo en la terminal
+
+Un rango es una secuencia de números. Aquí `1..=limite` incluye el límite. Por cada número, `% 2` calcula el resto al dividir entre dos. Si el resto vale cero, el número es par y se suma a `total`. Este ejemplo usa rangos, que son ejecutables en la terminal web.
+
+```blood
+namespace rangos
+
+fn sumar_pares(limite: u64) -> u64 {
+    let total = 0
+    for numero in 1..=limite {
+        if numero % 2 == 0 { total += numero }
+    }
+    total
+}
+
+pub fn main() {
+    dbg(sumar_pares(6))
+}
+
+test "suma dos cuatro y seis" {
+    assert sumar_pares(6) == 12
+}
+
+test "sin números en el rango" {
+    assert sumar_pares(0) == 0
+}
+```
+
+Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `12`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+
+**Prueba un cambio.** Cambia `limite` a 5 en la llamada de `main`. Predice qué números se sumarán y confirma que se obtiene `6`.
 
 ## Practica
 
