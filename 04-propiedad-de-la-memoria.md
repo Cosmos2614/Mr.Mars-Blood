@@ -14,6 +14,18 @@ permalink: /04-propiedad-de-la-memoria.html
 - **Movimiento (`move`).** Transfiere el valor. Después, el nombre original ya no se puede usar como si siguiera siendo su propietario.
 - **Préstamo (`view`).** Una vista permite consultar un valor sin transferirlo ni copiarlo. El compilador comprueba que la vista no sobreviva al valor. Mientras una vista siga en uso, también puede impedir que se mueva o modifique el valor que está consultando.
 
+## Las mismas preguntas en otros lenguajes
+
+| Lenguaje | Qué conviene mirar |
+| --- | --- |
+| Blood | El compilador comprueba que una vista siga siendo válida. Un `move` puede ser rechazado si la vista todavía se usa. |
+| Rust | La propiedad, los préstamos y la vida útil se comprueban al compilar. Su sintaxis y sus reglas concretas son propias de Rust. |
+| C | Si reservas memoria con `malloc`, debes decidir quién la libera con `free` y garantizar que ningún puntero la use después. |
+| C++ | Los objetos y los punteros inteligentes pueden gestionar la liberación automáticamente. Una referencia prestada sigue dependiendo de que el objeto exista. |
+| Python | Dos nombres pueden referirse a la misma lista. Cambiarla a través de uno afecta lo que se ve desde el otro; la gestión de la memoria la realiza la implementación. |
+
+**Ejercicio en papel.** Una lista contiene `sol`, `órbita` y `marte`. Una función guarda una referencia a la palabra elegida. Decide qué cambia si (1) la lista sigue viva, (2) desaparece la última referencia que mantiene vivos sus datos, o (3) la función devuelve una copia independiente. En C, una referencia a memoria ya liberada sería inválida. En Blood o Rust, el compilador puede rechazar esa situación. En Python, una referencia directa a la cadena conserva la cadena aunque se elimine la lista.
+
 ## Ejemplo · Elegir la cadena más larga
 
 La documentación de Blood muestra esta función. Devuelve una vista de la cadena elegida:

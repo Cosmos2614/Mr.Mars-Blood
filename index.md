@@ -8,14 +8,26 @@ permalink: /
 
 Curso independiente de iniciación a Blood. Usaremos la versión **0.0.28** como referencia. El proyecto está en prealfa y las interfaces pueden cambiar entre versiones.
 
+## Gestión de memoria
+
+**La gestión de memoria es el eje del curso.** Desde el primer programa aprenderás a distinguir un valor de una referencia, a reconocer quién puede modificarlo y a decidir cuánto tiempo debe seguir disponible. Estas preguntas también aparecen en Rust, C, C++ y Python, aunque cada lenguaje las resuelve de forma distinta.
+
+[Estudiar propiedad, movimientos y préstamos](04-propiedad-de-la-memoria.html)
+
 ## Temario
 
-1. Crear y ejecutar tu primer proyecto.
-2. Trabajar con valores, tipos y funciones.
-3. Tomar decisiones y recorrer colecciones.
-4. [Propiedad de la memoria, movimientos y préstamos](04-propiedad-de-la-memoria.html).
-5. Declarar los efectos de una función.
-6. Escribir pruebas y construir una herramienta de terminal.
+1. **Primer programa.** Crear el proyecto y usar `blood check`, `blood run` y `blood test`.
+2. **Valores, tipos y funciones.** Distinguir entre copiar un valor, transferirlo y consultarlo temporalmente.
+3. **Condiciones y colecciones.** Recorrer una lista sin perder de vista quién posee sus datos y cuándo termina una consulta.
+4. **[Propiedad y préstamos](04-propiedad-de-la-memoria.html).** Practicar con `move` y `view`, entender la vida útil de los valores e interpretar un error del compilador.
+5. **Efectos tipados y errores.** Distinguir la lógica que analiza datos de la entrada y salida que los obtiene o muestra.
+6. **Pruebas y proyecto final.** Construir un analizador de palabras por terminal y comprobar los casos normales y límite.
+
+## Proyecto · Analizador de palabras
+
+Empieza con una función que compara dos palabras. Amplíala para recorrer una lista y elegir la más larga. Define que gana la primera en caso de empate y que una lista vacía se informa como «Sin palabras». Separa la función de la salida por terminal para poder probarla por sí sola.
+
+**Pregunta de memoria.** Si el resultado es una vista de una palabra, ¿qué dato debe seguir disponible hasta que termines de mostrarla? Si necesitas conservar el resultado independientemente de la lista, explica por qué elegirías un resultado propio.
 
 ## Lección 1 · Tu primer proyecto
 
