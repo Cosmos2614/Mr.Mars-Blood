@@ -13,7 +13,7 @@ Curso independiente de iniciación a Blood. Usaremos la versión **0.0.28** como
 1. Crear y ejecutar tu primer proyecto.
 2. Trabajar con valores, tipos y funciones.
 3. Tomar decisiones y recorrer colecciones.
-4. [Propiedad de la memoria, movimientos y préstamos](04-propiedad-de-la-memoria.md).
+4. [Propiedad de la memoria, movimientos y préstamos](04-propiedad-de-la-memoria.html).
 5. Declarar los efectos de una función.
 6. Escribir pruebas y construir una herramienta de terminal.
 
