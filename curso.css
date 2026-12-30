@@ -25,11 +25,3 @@ summary { cursor: pointer }
 .brand { display: inline-flex; align-items: center; gap: .55rem }
 .brand-logo { flex: none; --red: #fa5054; --brand-bg: #22181e }
 .brand .brand-name { color: inherit }
-
-.blood-terminal { padding: clamp(.8rem, 3vw, 1.4rem); border: 1px solid #63414b; border-radius: .8rem; background: #22181e }
-.blood-terminal label { display: block; font-weight: 650 }
-.blood-terminal :is(input, select, button) { font: inherit; color: inherit; background: #2f222a; border: 1px solid #8e6874; border-radius: .4rem; padding: .45rem .7rem; min-height: 44px }
-.terminal-input, .terminal-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .4rem .8rem }
-.terminal-input input { flex: 1 1 12rem; min-width: 0 }
-.terminal-actions button, .terminal-input button { cursor: pointer }
-#terminal-output { min-height: 6rem; max-height: 15rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere }

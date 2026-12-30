@@ -46,7 +46,7 @@ Con `longer("orbit", "sun")`, la vista se refiere a `"orbit"`. La función puede
 
 ## Reto · Pronostica el error
 
-[Practicar préstamos y movimientos en la terminal guiada](terminal.html)
+[Practicar préstamos y movimientos en la terminal local](terminal.html)
 
 Coloca la función en el proyecto de la primera lección y prueba este fragmento dentro de una función:
 
