@@ -34,6 +34,8 @@ Empieza con una función que compara dos palabras. Amplíala para recorrer una l
 ## Lección 1 · Tu primer proyecto
 {: #primer-programa}
 
+[Practicar primer programa en la terminal guiada](terminal.html)
+
 > **Secuencia de lectura:** crea el proyecto, comprueba los errores y luego ejecútalo para observar su salida.
 
 [Guía oficial de instalación y primeros pasos](https://github.com/anomalyco/blood/tree/v0.0.28#readme) · [Ejemplo oficial de saludo](https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/examples/hello.blood)
