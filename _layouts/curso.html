@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#22181e">
+  <link rel="manifest" href="{{ '/app.webmanifest' | relative_url }}">
   <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
   <meta name="description" content="{{ site.description | escape }}">
   <link rel="icon" type="image/png" href="{{ '/assets/mars-192.png' | relative_url }}">
@@ -10,6 +12,7 @@
   <link rel="stylesheet" href="{{ '/curso.css' | relative_url }}">
   <script defer data-manual src="{{ '/assets/prism-core.min.js' | relative_url }}"></script>
   <script defer src="{{ '/assets/prism-blood.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/install-app.js' | relative_url }}"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -17,8 +20,13 @@
     <a class="brand" href="{{ '/' | relative_url }}">{% include cohete.html %}<span class="brand-name">Mr.Mars <span>Blood</span></span></a>
     <a href="{{ '/#temario' | relative_url }}">Temario</a>
     <a href="{{ '/terminal.html' | relative_url }}">Terminal</a>
+    <button id="install-app" type="button" class="action-link" aria-controls="install-app-help" aria-expanded="false">Instalar app</button>
   </nav></header>
   <main id="contenido" tabindex="-1">
+    <aside id="install-app-help" hidden>
+      <p>En Chrome o Edge, abre el menú del navegador y busca <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
+      <p>En iPhone o iPad, abre esta página en Safari y toca <strong>Compartir → Añadir a pantalla de inicio</strong>.</p>
+    </aside>
     {{ content }}
     {% if page.leccion %}{% include lessons-nav.html %}{% endif %}
   </main>
