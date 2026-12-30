@@ -25,3 +25,24 @@ summary { cursor: pointer }
 .brand { display: inline-flex; align-items: center; gap: .55rem }
 .brand-logo { flex: none; --red: #fa5054; --brand-bg: #22181e }
 .brand .brand-name { color: inherit }
+
+.blood-terminal { padding: clamp(.8rem, 3vw, 1.4rem); border: 1px solid #63414b; border-radius: .8rem; background: #22181e }
+.blood-terminal label { display: block; font-weight: 650 }
+.blood-terminal textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-block: .4rem;
+  padding: .8rem;
+  resize: vertical;
+  tab-size: 4;
+  font: 1rem/1.5 ui-monospace, monospace;
+  color: inherit;
+  background: #171316;
+  border: 1px solid #8e6874;
+  border-radius: .4rem;
+}
+.terminal-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .4rem .8rem }
+.terminal-actions button { min-height: 44px; padding: .4rem .75rem; font: inherit; color: inherit; background: #35252c; border: 1px solid #8e6874; border-radius: .4rem; cursor: pointer }
+.terminal-actions button:disabled { opacity: .65; cursor: default }
+.blood-terminal h2 { margin: .8rem 0 .4rem; font-size: 1.2rem }
+#blood-output { min-height: 4rem; max-height: 18rem; white-space: pre-wrap; overflow-wrap: anywhere }

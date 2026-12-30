@@ -34,7 +34,7 @@ Empieza con una función que compara dos palabras. Amplíala para recorrer una l
 ## Lección 1 · Tu primer proyecto
 {: #primer-programa}
 
-[Practicar primer programa en la terminal local](terminal.html)
+[Practicar el primer programa en la terminal web](terminal.html)
 
 > **Secuencia de lectura:** crea el proyecto, comprueba los errores y luego ejecútalo para observar su salida.
 

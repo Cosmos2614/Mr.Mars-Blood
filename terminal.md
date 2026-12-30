@@ -6,24 +6,40 @@ permalink: /terminal.html
 
 # Terminal de Blood
 
-Ejecuta `blood check`, `blood test`, `blood build` y `blood run` con el compilador oficial instalado en tu equipo. La terminal muestra la salida y los diagnósticos reales, y permite que tu programa lea del teclado.
+Escribe código y ejecútalo aquí. Prueba a cambiar «Marte» por tu nombre y pulsa **Ejecutar**. El programa y su salida se procesan en tu navegador.
 
-[Descargar la terminal de Mr.Mars Blood]({{ '/terminal-blood.py' | relative_url }}){: download="terminal-blood.py"}
+<form id="blood-terminal" class="blood-terminal">
+  <label for="blood-source">Código Blood</label>
+  <textarea id="blood-source" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="12000" rows="15">namespace hola
 
-## Abrir la terminal
+fn saludo(nombre: str) -&gt; str {
+    "Hola, $nombre"
+}
 
-1. Instala **Blood 0.0.28** con la guía oficial y asegúrate de que `blood --version` funciona.
-2. Guarda el archivo `terminal-blood.py` de arriba junto a la carpeta de tu proyecto. Si todavía no tienes un proyecto, crea uno con `blood new hola`.
-3. Desde el directorio donde guardaste el archivo, abre el lanzador con Python 3:
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let texto = saludo("Marte")
+    std.sys.Stdio.write_out("$texto\n")?
+}
 
-```sh
-python3 terminal-blood.py hola
-```
+test "saluda" {
+    assert saludo("Blood") == "Hola, Blood"
+}
+</textarea>
+  <div class="terminal-actions">
+    <button type="submit" name="command" value="run">Ejecutar</button>
+    <button type="submit" name="command" value="test">Probar</button>
+    <button type="submit" name="command" value="check">Revisar sintaxis</button>
+    <button id="blood-stop" type="button" disabled>Detener</button>
+  </div>
+  <h2>Salida</h2>
+  <pre id="blood-output" role="status" tabindex="0">Pulsa Ejecutar para ver el resultado.</pre>
+</form>
+<noscript><p>Activa JavaScript para usar la terminal web.</p></noscript>
 
-En Windows puedes usar `py -3 terminal-blood.py hola`. Si el archivo está dentro del propio proyecto, usa `python3 terminal-blood.py` sin poner la carpeta.
+## Qué puedes practicar
 
-Cuando veas `blood>`, escribe `check`, `test` o `run` y pulsa Enter. Edita el código del proyecto en tu editor y vuelve a comprobarlo desde la misma terminal. Escribe `salir` para cerrarla.
+El intérprete web cubre un **subconjunto de Blood** para ejercicios iniciales: funciones, variables, `u64`, `bool`, `str`, condiciones `if`, bucles `for` sobre rangos, salida con `std.sys.Stdio.write_out` y pruebas con `test` y `assert`. Usa `$nombre` para interpolar una variable en una cadena.
 
-GitHub Pages aloja la página y el archivo de descarga. El código de los ejercicios y el compilador se ejecutan localmente.
+**Revisar sintaxis** comprueba que el editor reconoce el código. Para compilar con Blood oficial, comprobar propiedad y préstamos o usar el resto del lenguaje, está disponible la [guía de instalación de Blood](https://github.com/anomalyco/blood/tree/v0.0.28#readme).
 
-[Instalación oficial](https://github.com/anomalyco/blood/tree/v0.0.28#readme) · [Lección de propiedad y préstamos](04-propiedad-de-la-memoria.html)
+<script src="{{ '/assets/terminal-web.mjs' | relative_url }}" type="module"></script>
