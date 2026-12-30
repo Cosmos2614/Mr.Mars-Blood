@@ -91,7 +91,15 @@ class Parser {
         this.expect(':')
         return {token, type: this.type()}
       })
-      const type = this.accept('->') ? this.type() : null
+      let type = null
+      if (this.accept('->')) {
+        if (this.accept('view')) {
+          this.expect('str')
+          type = 'view str'
+        } else {
+          type = this.type()
+        }
+      }
       for (const [clause, allowed] of [['needs', 'std.sys.Stdio'], ['fails', 'std.sys.IoError']]) {
         if (!this.accept(clause)) continue
         this.expect('{')
@@ -158,6 +166,7 @@ class Parser {
       const no = this.accept('else') ? this.block() : []
       return {kind: 'if', token, condition, yes, no}
     }
+    if (this.accept('move')) return {kind: 'move', token, name: this.name().text}
     if (this.accept('!')) return {kind: 'not', token, value: this.primary()}
     if (this.accept('(')) {
       const value = this.expression()
@@ -181,6 +190,49 @@ class Parser {
 }
 
 const returned = Symbol('return')
+const stringReference = Symbol('stringReference')
+
+function binding(name, value) {
+  return {name, value, version: 0, invalidation: null, moved: false}
+}
+
+function reference(owner, view = null) {
+  return {kind: stringReference, owner, version: owner.version, view}
+}
+
+function read(value, token) {
+  if (value?.kind !== stringReference) return value
+  const {owner, version, view} = value
+  if (owner.version !== version) {
+    const changed = owner.invalidation
+    if (view && changed) {
+      error(token, `la vista «${view}» todavía usa «${owner.name}», que se ${changed.action} en la línea ${changed.line}. Usa la vista antes o crea una copia con .to_owned().`)
+    }
+    error(token, `la vista de «${owner.name}» ya no es válida: su propietario salió del ámbito.`)
+  }
+  return owner.value
+}
+
+function lookup(scope, name, token) {
+  const place = scope.get(name)
+  if (!place) error(token, `nombre desconocido «${name}».`)
+  if (place.moved) error(token, `«${name}» ya se movió en la línea ${place.invalidation.line}.`)
+  return place
+}
+
+function valueOf(place, token) {
+  const value = place.value
+  if (value?.kind === stringReference) {
+    read(value, token)
+    return value
+  }
+  return typeof value === 'string' ? reference(place) : value
+}
+
+function invalidate(place, action, token) {
+  place.version++
+  place.invalidation = token ? {action, line: token.line} : null
+}
 
 function u64(value, token) {
   if (typeof value !== 'bigint') error(token, 'se esperaba un entero u64.')
@@ -226,8 +278,7 @@ function stringValue(token, scope) {
   try { text = JSON.parse(token.text) } catch { error(token, 'cadena o secuencia de escape no admitida.') }
   if (text.includes('${')) error(token, 'usa interpolación simple, por ejemplo "$nombre".')
   return text.replace(/\$([A-Za-z_]\w*)/g, (original, name) => {
-    if (!scope.has(name)) error(token, `nombre desconocido «${name}».`)
-    return String(scope.get(name).value)
+    return String(read(valueOf(lookup(scope, name, token), token), token))
   })
 }
 
@@ -242,76 +293,115 @@ function executor(functions) {
     output += text
   }
 
+  function scalar(node, scope) {
+    return read(evaluate(node, scope), node.token ?? {line: 1})
+  }
+
   function evaluate(node, scope) {
     const {token, kind} = node
     if (kind === 'number') return u64(BigInt(token.text.replace(/u64$/, '')), token)
     if (kind === 'string') return stringValue(token, scope)
     if (kind === 'bool') return node.value
-    if (kind === 'name') {
-      if (!scope.has(node.name)) error(token, `nombre desconocido «${node.name}».`)
-      return scope.get(node.name).value
+    if (kind === 'name') return valueOf(lookup(scope, node.name, token), token)
+    if (kind === 'move') {
+      const place = lookup(scope, node.name, token)
+      if (place.value?.kind === stringReference) error(token, `«${node.name}» es un préstamo y no se puede mover.`)
+      if (typeof place.value !== 'string') return place.value
+      invalidate(place, 'movió', token)
+      place.moved = true
+      return place.value
     }
-    if (kind === 'not') return !bool(evaluate(node.value, scope), token)
+    if (kind === 'not') return !bool(scalar(node.value, scope), token)
     if (kind === 'binary') {
-      const left = evaluate(node.left, scope)
-      if (token.text === '&&') return bool(left, token) && bool(evaluate(node.right, scope), token)
-      if (token.text === '||') return bool(left, token) || bool(evaluate(node.right, scope), token)
-      return binary(token.text, left, evaluate(node.right, scope), token)
+      const left = scalar(node.left, scope)
+      if (token.text === '&&') return bool(left, token) && bool(scalar(node.right, scope), token)
+      if (token.text === '||') return bool(left, token) || bool(scalar(node.right, scope), token)
+      return binary(token.text, left, scalar(node.right, scope), token)
     }
-    if (kind === 'if') return block(bool(evaluate(node.condition, scope), token) ? node.yes : node.no, new Map(scope))
+    if (kind === 'if') return block(bool(scalar(node.condition, scope), token) ? node.yes : node.no, new Map(scope))
     const args = node.args.map(arg => evaluate(arg, scope))
     if (node.name === 'std.sys.Stdio.write_out' || node.name === 'dbg') {
       if (args.length !== 1) error(token, 'se esperaba un argumento.')
+      const value = read(args[0], token)
       if (node.name === 'std.sys.Stdio.write_out') {
-        ensureType(args[0], 'str', token)
-        print(args[0], token)
+        ensureType(value, 'str', token)
+        print(value, token)
       } else {
-        print(String(args[0]) + '\n', token)
+        print(String(value) + '\n', token)
       }
       return
     }
-    if (node.name.endsWith('.len')) {
-      const value = scope.get(node.name.slice(0, -4))?.value
-      if (args.length || typeof value !== 'string') error(token, 'este modo admite .len() en variables str.')
-      return BigInt(new TextEncoder().encode(value).length)
+    const method = node.name.match(/^([A-Za-z_]\w*)\.(len|clone|to_owned)$/)
+    if (method) {
+      const [, name, operation] = method
+      const receiver = valueOf(lookup(scope, name, token), token)
+      const value = read(receiver, token)
+      if (args.length || typeof value !== 'string') error(token, `este modo admite .${operation}() en variables str.`)
+      if (operation === 'len') return BigInt(new TextEncoder().encode(value).length)
+      return value
     }
     return call(node.name, args, token)
   }
 
   function block(statements, scope) {
-    let result
-    for (const statement of statements) {
-      tick(statement.token ?? statement.name ?? statement.value?.token ?? {line: 1})
-      const {kind, name, value, token} = statement
-      result = undefined
-      if (kind === 'let') {
-        const assigned = evaluate(value, scope)
-        ensureType(assigned, statement.type, name)
-        scope.set(name.text, {value: assigned})
-      } else if (kind === 'set') {
-        const place = scope.get(name.text)
-        if (!place) error(name, `nombre desconocido «${name.text}».`)
-        const assigned = evaluate(value, scope)
-        if (typeof assigned !== typeof place.value) error(name, 'la asignación cambia el tipo del valor.')
-        place.value = statement.op === '=' ? assigned : binary(statement.op[0], place.value, assigned, name)
-      } else if (kind === 'assert') {
-        if (!bool(evaluate(value, scope), token)) error(token, 'la aserción es falsa.')
-      } else if (kind === 'return') {
-        throw {kind: returned, value: value ? evaluate(value, scope) : undefined}
-      } else if (kind === 'for') {
-        const start = u64(evaluate(statement.start, scope), token)
-        const end = u64(evaluate(statement.end, scope), token) + (statement.inclusive ? 1n : 0n)
-        for (let index = start; index < end; index++) {
-          tick(token)
-          const local = new Map(scope)
-          local.set(name.text, {value: index})
-          block(statement.body, local)
-        }
-      } else {
-        result = evaluate(value, scope)
+    const locals = new Set()
+
+    // A block can transfer an owned string out as its result. A view keeps its original owner.
+    function leave(value) {
+      if (value?.kind === stringReference && !value.view && locals.has(value.owner)) {
+        return read(value, {line: 1})
       }
+      return value
     }
-    return result
+
+    try {
+      let result
+      for (const statement of statements) {
+        tick(statement.token ?? statement.name ?? statement.value?.token ?? {line: 1})
+        const {kind, name, value, token} = statement
+        result = undefined
+        if (kind === 'let') {
+          const assigned = evaluate(value, scope)
+          const raw = read(assigned, name)
+          ensureType(raw, statement.type, name)
+          if (name.text === '_') continue
+          const borrowed = assigned?.kind === stringReference && assigned.view
+          const place = binding(name.text, borrowed ? {...assigned, view: name.text} : raw)
+          scope.set(name.text, place)
+          locals.add(place)
+        } else if (kind === 'set') {
+          const place = statement.op === '=' ? scope.get(name.text) : lookup(scope, name.text, name)
+          if (!place) error(name, `nombre desconocido «${name.text}».`)
+          if (place.value?.kind === stringReference) error(name, `«${name.text}» es un préstamo de solo lectura.`)
+          const assigned = scalar(value, scope)
+          if (typeof assigned !== typeof place.value) error(name, 'la asignación cambia el tipo del valor.')
+          if (typeof place.value === 'string') invalidate(place, 'modificó', name)
+          place.value = statement.op === '=' ? assigned : binary(statement.op[0], place.value, assigned, name)
+          place.moved = false
+        } else if (kind === 'assert') {
+          if (!bool(scalar(value, scope), token)) error(token, 'la aserción es falsa.')
+        } else if (kind === 'return') {
+          throw {kind: returned, value: value ? evaluate(value, scope) : undefined}
+        } else if (kind === 'for') {
+          const start = u64(scalar(statement.start, scope), token)
+          const end = u64(scalar(statement.end, scope), token) + (statement.inclusive ? 1n : 0n)
+          for (let index = start; index < end; index++) {
+            tick(token)
+            const local = new Map(scope)
+            local.set(name.text, binding(name.text, index))
+            block(statement.body, local)
+          }
+        } else {
+          result = evaluate(value, scope)
+        }
+      }
+      return leave(result)
+    } catch (signal) {
+      if (signal.kind === returned) signal.value = leave(signal.value)
+      throw signal
+    } finally {
+      for (const place of locals) invalidate(place, 'liberó')
+    }
   }
 
   let depth = 0
@@ -322,8 +412,13 @@ function executor(functions) {
     if (depth >= 64) error(token, 'se alcanzó el límite de llamadas anidadas.')
     const scope = new Map()
     fn.parameters.forEach(({token: parameter, type}, index) => {
-      ensureType(args[index], type, parameter)
-      scope.set(parameter.text, {value: args[index]})
+      const argument = args[index]
+      const raw = read(argument, token)
+      ensureType(raw, type, parameter)
+      const parameterValue = type === 'str'
+        ? reference(argument?.kind === stringReference ? argument.owner : binding(parameter.text, raw), parameter.text)
+        : raw
+      scope.set(parameter.text, binding(parameter.text, parameterValue))
     })
     let result
     depth++
@@ -335,8 +430,17 @@ function executor(functions) {
     } finally {
       depth--
     }
-    ensureType(result, fn.type, token)
-    return result
+    if (fn.type === 'view str') {
+      if (result?.kind !== stringReference) error(token, 'una vista debe referirse a un texto existente fuera de la función.')
+      ensureType(read(result, token), 'str', token)
+      return {...result, view: name}
+    }
+    if (fn.type === 'str' && result?.kind === stringReference && result.view) {
+      error(token, 'la función devuelve un préstamo; declara view str o crea una copia.')
+    }
+    const value = read(result, token)
+    ensureType(value, fn.type, token)
+    return value
   }
 
   return {call, block, get output() { return output }}

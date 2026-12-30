@@ -9,6 +9,9 @@ permalink: /terminal.html
 Escribe código y ejecútalo aquí. Prueba a cambiar «Marte» por tu nombre y pulsa **Ejecutar**. El programa y su salida se procesan en tu navegador.
 
 <form id="blood-terminal" class="blood-terminal">
+  <div class="terminal-actions">
+    <button type="button" id="blood-load-memory">Cargar reto de préstamos</button>
+  </div>
   <label for="blood-source">Código Blood</label>
   <textarea id="blood-source" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="12000" rows="15">namespace hola
 
@@ -36,10 +39,36 @@ test "saluda" {
 </form>
 <noscript><p>Activa JavaScript para usar la terminal web.</p></noscript>
 
+## Reto de propiedad y préstamos
+
+Pulsa **Cargar reto de préstamos** y prueba el ejemplo. Quita el comentario de la línea `let _ = move nombre` y vuelve a pulsar **Ejecutar**. El intérprete te indica la línea donde intentas leer la vista y dónde se movió su propietario. Luego prueba a colocar el movimiento después de la última lectura.
+
+<template id="blood-memory-example">namespace memoria
+
+fn mas_larga(x: str, y: str) -&gt; view str {
+    if x.len() &gt;= y.len() { x } else { y }
+}
+
+fn longitud() -&gt; u64 {
+    let nombre = "orbit"
+    let vista = mas_larga(nombre, "sun")
+    // let _ = move nombre
+    vista.len()
+}
+
+pub fn main() {
+    dbg(longitud())
+}
+
+test "la vista mide cinco bytes" {
+    assert longitud() == 5
+}
+</template>
+
 ## Qué puedes practicar
 
 El intérprete web cubre un **subconjunto de Blood** para ejercicios iniciales: funciones, variables, `u64`, `bool`, `str`, condiciones `if`, bucles `for` sobre rangos, salida con `std.sys.Stdio.write_out` y pruebas con `test` y `assert`. Usa `$nombre` para interpolar una variable en una cadena.
 
-**Revisar sintaxis** comprueba que el editor reconoce el código. Para compilar con Blood oficial, comprobar propiedad y préstamos o usar el resto del lenguaje, está disponible la [guía de instalación de Blood](https://github.com/anomalyco/blood/tree/v0.0.28#readme).
+También puedes practicar la propiedad de cadenas con `move`, retornos `view str`, `.clone()` y `.to_owned()`. **Ejecutar** y **Probar** comprueban los préstamos en el camino que sigue el programa. **Revisar sintaxis** solo analiza cómo está escrito. El [compilador oficial](https://github.com/anomalyco/blood/tree/v0.0.28#readme) hace un análisis estático más completo.
 
 <script src="{{ '/assets/terminal-web.mjs' | relative_url }}" type="module"></script>

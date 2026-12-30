@@ -35,3 +35,18 @@ form.addEventListener('submit', event => {
 })
 
 stop.addEventListener('click', () => finish('Ejecución detenida.'))
+
+function loadMemoryExample() {
+  editor.value = document.querySelector('#blood-memory-example').content.textContent.trim()
+  editor.focus()
+}
+
+document.querySelector('#blood-load-memory').addEventListener('click', () => {
+  if (active) finish('Ejecución detenida.')
+  loadMemoryExample()
+  output.textContent = 'Reto cargado. Pulsa Ejecutar para probarlo.'
+})
+
+if (new URLSearchParams(location.search).get('ejercicio') === 'memoria') {
+  loadMemoryExample()
+}

@@ -46,9 +46,9 @@ Con `longer("orbit", "sun")`, la vista se refiere a `"orbit"`. La función puede
 
 ## Reto · Pronostica el error
 
-Este reto necesita el comprobador de préstamos del compilador oficial. La terminal web admite los ejercicios de sintaxis inicial.
+[Abrir el reto en la terminal web](terminal.html?ejercicio=memoria). El ejemplo se abre con el movimiento comentado para que puedas probar primero la versión válida.
 
-Coloca la función en el proyecto de la primera lección y prueba este fragmento dentro de una función:
+El ejemplo de la terminal usa estos mismos pasos con nombres en español:
 
 ```blood
 let name = "orbit"
@@ -57,9 +57,9 @@ let _ = move name
 assert best.len() == 5
 ```
 
-1. Antes de ejecutar `blood check`, señala qué línea intenta mover el valor y cuál todavía necesita la vista.
-2. Quita la línea del movimiento y vuelve a comprobar el proyecto.
-3. Cambia la segunda cadena por `"planeta"` y ajusta la longitud esperada. Explica qué entrada presta ahora el valor.
+1. Antes de pulsar **Ejecutar**, señala qué línea intenta mover el valor y cuál todavía necesita la vista.
+2. Quita la línea del movimiento y vuelve a ejecutar el ejemplo.
+3. Cambia la segunda cadena por `"planeta"` y ajusta la longitud esperada en la prueba. Explica qué entrada presta ahora el valor.
 
 <details>
 <summary>Ver explicación</summary>
@@ -68,4 +68,4 @@ En el primer caso, `best` todavía consulta `name` en la aserción. El movimient
 
 </details>
 
-Ejemplo contrastado con la sección oficial de préstamos. La práctica no se compiló localmente. [Documentación oficial de Blood](https://blood-lang.org/#borrowing)
+La terminal comprueba los préstamos al ejecutar los caminos del ejercicio. El compilador oficial también analiza caminos que no se ejecutan en una prueba concreta. [Documentación oficial de Blood](https://blood-lang.org/#borrowing)
