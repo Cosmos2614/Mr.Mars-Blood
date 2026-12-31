@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; worker-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#22181e">
   <link rel="manifest" href="{{ '/app.webmanifest' | relative_url }}">
@@ -24,6 +25,7 @@
   </nav></header>
   <main id="contenido" tabindex="-1">
     <aside id="install-app-help" hidden>
+      <p id="offline-status" role="status">Preparando el curso para usarlo sin conexión…</p>
       <p>En Chrome o Edge, abre el menú del navegador y busca <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
       <p>En iPhone o iPad, abre esta página en Safari y toca <strong>Compartir → Añadir a pantalla de inicio</strong>.</p>
     </aside>

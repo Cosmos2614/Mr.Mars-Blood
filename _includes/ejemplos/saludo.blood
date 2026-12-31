@@ -1,0 +1,14 @@
+namespace hola
+
+fn saludo(nombre: str) -> str {
+    "Hola, $nombre"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let texto = saludo("Marte")
+    std.sys.Stdio.write_out("$texto\n")?
+}
+
+test "saluda" {
+    assert saludo("Blood") == "Hola, Blood"
+}

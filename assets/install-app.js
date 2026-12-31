@@ -1,11 +1,18 @@
 const installButton = document.querySelector('#install-app')
 const instructions = document.querySelector('#install-app-help')
+const offlineStatus = document.querySelector('#offline-status')
 const installedView = matchMedia('(display-mode: standalone)')
 let installPrompt
+let installed = false
+
+function showInstructions(open) {
+  instructions.hidden = !open
+  installButton.setAttribute('aria-expanded', String(open))
+}
 
 function updateButton() {
-  installButton.hidden = installedView.matches || navigator.standalone === true
-  if (installButton.hidden) instructions.hidden = true
+  installButton.hidden = installed || installedView.matches || navigator.standalone === true
+  if (installButton.hidden) showInstructions(false)
 }
 
 window.addEventListener('beforeinstallprompt', event => {
@@ -15,17 +22,16 @@ window.addEventListener('beforeinstallprompt', event => {
 
 window.addEventListener('appinstalled', () => {
   installPrompt = null
-  instructions.hidden = true
-  installButton.hidden = true
+  installed = true
+  updateButton()
 })
 
-installedView.addEventListener('change', updateButton)
+installedView.addEventListener?.('change', updateButton)
 updateButton()
 
 installButton.addEventListener('click', async () => {
   if (!installPrompt) {
-    instructions.hidden = !instructions.hidden
-    installButton.setAttribute('aria-expanded', String(!instructions.hidden))
+    showInstructions(instructions.hidden)
     return
   }
   const prompt = installPrompt
@@ -34,14 +40,20 @@ installButton.addEventListener('click', async () => {
     await prompt.prompt()
     await prompt.userChoice
   } catch {
-    instructions.hidden = false
-    installButton.setAttribute('aria-expanded', 'true')
+    showInstructions(true)
   }
 })
 
 if ('serviceWorker' in navigator) {
   const script = document.currentScript.src
-  navigator.serviceWorker.register(new URL('../sw.js', script)).catch(error => {
-    console.warn('Mr.Mars Blood: no se pudo preparar la aplicación sin conexión.', error)
-  })
+  navigator.serviceWorker.register(new URL('../sw.js', script))
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => {
+      offlineStatus.textContent = 'El curso y la terminal ya están disponibles sin conexión.'
+    })
+    .catch(() => {
+      offlineStatus.textContent = 'No se pudo preparar el modo sin conexión. Recarga la página para volver a probar.'
+    })
+} else {
+  offlineStatus.textContent = 'Este navegador no ofrece el modo sin conexión.'
 }

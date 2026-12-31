@@ -50,30 +50,10 @@ Con `longer("orbit", "sun")`, la vista se refiere a `"orbit"`. La función puede
 La función `ver` devuelve una vista de su argumento. Al crear `copia` con `.to_owned()`, obtienes un texto independiente que sigue disponible después de mover `original`. Puedes comparar el resultado con una versión que guarda directamente la vista.
 
 ```blood
-namespace propiedad
-
-fn ver(texto: str) -> view str {
-    texto
-}
-
-fn longitud_copiada() -> u64 {
-    let original = "Marte"
-    let vista = ver(original)
-    let copia = vista.to_owned()
-    let _ = move original
-    copia.len()
-}
-
-pub fn main() {
-    dbg(longitud_copiada())
-}
-
-test "la copia sobrevive al movimiento" {
-    assert longitud_copiada() == 5
-}
+{% include ejemplos/propiedad.blood %}
 ```
 
-Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `5`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+[Abrir este ejemplo en la terminal](terminal.html?ejercicio=propiedad). Con **Ejecutar** debe aparecer `5`. Pulsa **Probar** para verificar las pruebas del ejemplo.
 
 **Prueba un cambio.** Cambia `let copia = vista.to_owned()` por `let copia = vista`. El intérprete señalará que la nueva vista sigue dependiendo de `original`.
 
@@ -90,9 +70,9 @@ let _ = move name
 assert best.len() == 5
 ```
 
-1. Antes de pulsar **Ejecutar**, señala qué línea intenta mover el valor y cuál todavía necesita la vista.
-2. Quita la línea del movimiento y vuelve a ejecutar el ejemplo.
-3. Cambia la segunda cadena por `"planeta"` y ajusta la longitud esperada en la prueba. Explica qué entrada presta ahora el valor.
+1. Pulsa **Ejecutar** con el movimiento comentado. El ejemplo devuelve `5`.
+2. Descomenta `let _ = move nombre`. Antes de ejecutar otra vez, señala la línea del movimiento y la que usa la vista. Comprueba el diagnóstico.
+3. Comenta el movimiento de nuevo, cambia `"sun"` por `"planeta"` y pulsa **Ejecutar**. El resultado pasa a `7`. Actualiza la expectativa y pulsa **Probar**.
 
 <details>
 <summary>Ver explicación</summary>

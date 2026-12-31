@@ -1,3 +1,5 @@
 title: Mr.Mars Blood
 description: Curso de Blood en español, desde el primer programa hasta la propiedad de la memoria.
 markdown: kramdown
+exclude:
+  - tests

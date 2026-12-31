@@ -22,32 +22,16 @@ En el ejemplo oficial, `main` requiere `std.sys.Stdio` para escribir y puede pro
 `mensaje` solamente construye un texto. `mostrar` declara que necesita el servicio de salida `Stdio` y que puede fallar con `IoError`. El `?` propaga el error de escritura a quien hizo la llamada. Probar `mensaje` solo requiere comprobar el texto devuelto.
 
 ```blood
-namespace efectos
-
-fn mensaje(puntos: u64) -> str {
-    "Puntos: $puntos"
-}
-
-fn mostrar(texto: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out("$texto\n")?
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    mostrar(mensaje(7))
-}
-
-test "prepara el mensaje sin escribir en la terminal" {
-    assert mensaje(7) == "Puntos: 7"
-}
+{% include ejemplos/efectos.blood %}
 ```
 
-Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `Puntos: 7`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+[Abrir este ejemplo en la terminal](terminal.html?ejercicio=efectos). Con **Ejecutar** debe aparecer `Puntos: 7`. Pulsa **Probar** para verificar las pruebas del ejemplo.
 
 **Prueba un cambio.** Cambia el valor pasado a `mensaje` dentro de `main`. La salida cambiará, pero la prueba seguirá comprobando el caso con siete puntos. La terminal web permite recorrer este flujo y el compilador oficial valida las declaraciones de efectos.
 
-## Practica
+## Práctica
 
-Señala qué función puedes probar comparando dos cadenas y qué llamada puede fallar al escribir en la terminal. Después revisa cómo declara un fallo el ejemplo `at`.
+Señala qué función puedes probar comparando dos cadenas y qué llamada puede fallar al escribir en la terminal. Después revisa cómo declara un fallo [la función `at` del ejemplo oficial](https://github.com/anomalyco/blood/blob/v0.0.28/skills/blood/examples/smoke.blood).
 
 <details>
 <summary>Ver solución razonada</summary>

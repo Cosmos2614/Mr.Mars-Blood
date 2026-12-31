@@ -7,27 +7,14 @@ permalink: /01-primer-programa.html
 
 # Lección 1 · Tu primer saludo
 
-[Probar el saludo en la terminal web](terminal.html){: .action-link .primary}
+[Probar el saludo en la terminal web](terminal.html?ejercicio=saludo){: .action-link .primary}
 
 En la terminal pulsa **Ejecutar**. Verás `Hola, Marte`. Cambia `Marte` por tu nombre y vuelve a ejecutar. Puedes empezar directamente desde el navegador.
 
 ## Cómo funciona
 
 ```blood
-namespace hola
-
-fn saludo(nombre: str) -> str {
-    "Hola, $nombre"
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    let texto = saludo("Marte")
-    std.sys.Stdio.write_out("$texto\n")?
-}
-
-test "saluda" {
-    assert saludo("Blood") == "Hola, Blood"
-}
+{% include ejemplos/saludo.blood %}
 ```
 
 1. **`main`** es el punto de entrada. Llama a `saludo` con el texto `"Marte"`.

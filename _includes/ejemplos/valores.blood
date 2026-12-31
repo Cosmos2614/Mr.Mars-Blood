@@ -1,0 +1,14 @@
+namespace valores
+
+fn doblar(cantidad: u64) -> u64 {
+    cantidad * 2
+}
+
+pub fn main() {
+    let puntos = doblar(6)
+    dbg(puntos)
+}
+
+test "dobla seis" {
+    assert doblar(6) == 12
+}

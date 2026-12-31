@@ -1,0 +1,20 @@
+namespace memoria
+
+fn mas_larga(x: str, y: str) -> view str {
+    if x.len() >= y.len() { x } else { y }
+}
+
+fn longitud() -> u64 {
+    let nombre = "orbit"
+    let vista = mas_larga(nombre, "sun")
+    // let _ = move nombre
+    vista.len()
+}
+
+pub fn main() {
+    dbg(longitud())
+}
+
+test "la vista mide cinco bytes" {
+    assert longitud() == 5
+}

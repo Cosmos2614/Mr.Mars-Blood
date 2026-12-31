@@ -22,34 +22,14 @@ El ejemplo `biggest_or` comienza con un valor de referencia en `best`. Cada vez 
 Un rango es una secuencia de números. Aquí `1..=limite` incluye el límite. Por cada número, `% 2` calcula el resto al dividir entre dos. Si el resto vale cero, el número es par y se suma a `total`. Este ejemplo usa rangos, que son ejecutables en la terminal web.
 
 ```blood
-namespace rangos
-
-fn sumar_pares(limite: u64) -> u64 {
-    let total = 0
-    for numero in 1..=limite {
-        if numero % 2 == 0 { total += numero }
-    }
-    total
-}
-
-pub fn main() {
-    dbg(sumar_pares(6))
-}
-
-test "suma dos cuatro y seis" {
-    assert sumar_pares(6) == 12
-}
-
-test "sin números en el rango" {
-    assert sumar_pares(0) == 0
-}
+{% include ejemplos/rangos.blood %}
 ```
 
-Copia el bloque completo en la [terminal web](terminal.html). Con **Ejecutar** debe aparecer `12`. Pulsa **Probar** para verificar las pruebas del ejemplo.
+[Abrir este ejemplo en la terminal](terminal.html?ejercicio=rangos). Con **Ejecutar** debe aparecer `12`. Pulsa **Probar** para verificar las pruebas del ejemplo.
 
-**Prueba un cambio.** Cambia `limite` a 5 en la llamada de `main`. Predice qué números se sumarán y confirma que se obtiene `6`.
+**Prueba un cambio.** Cambia `sumar_pares(6)` por `sumar_pares(5)` dentro de `main`. La prueba con seis sigue siendo válida. Predice qué números se sumarán y confirma que se obtiene `6`.
 
-## Practica
+## Práctica
 
 Sigue a mano el valor de `best` con los datos `[2, 5, 3]` y `d = 0`. Repite con una colección vacía y con `d = 7`. Después explica cómo cambiaría el algoritmo si solo quisieras usar el valor de reserva cuando la colección está vacía.
 

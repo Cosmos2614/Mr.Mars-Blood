@@ -1,4 +1,5 @@
 const MAX_U64 = (1n << 64n) - 1n
+const MAX_TEXT = 20_000
 const precedence = new Map([
   ['||', 1], ['&&', 2], ['==', 3], ['!=', 3],
   ['<', 4], ['<=', 4], ['>', 4], ['>=', 4],
@@ -114,9 +115,13 @@ class Parser {
   }
 
   block() {
+    const opening = this.next
     this.expect('{')
     const statements = []
-    while (!this.accept('}')) statements.push(this.statement())
+    while (!this.accept('}')) {
+      if (this.next.kind === 'end') error(this.next, `falta cerrar con «}» el bloque abierto en la línea ${opening.line}.`)
+      statements.push(this.statement())
+    }
     return statements
   }
 
@@ -213,8 +218,12 @@ function read(value, token) {
   return owner.value
 }
 
+function newScope(parent) {
+  return {bindings: new Map(parent?.bindings), locals: new Set()}
+}
+
 function lookup(scope, name, token) {
-  const place = scope.get(name)
+  const place = scope.bindings.get(name)
   if (!place) error(token, `nombre desconocido «${name}».`)
   if (place.moved) error(token, `«${name}» ya se movió en la línea ${place.invalidation.line}.`)
   return place
@@ -277,8 +286,12 @@ function stringValue(token, scope) {
   let text
   try { text = JSON.parse(token.text) } catch { error(token, 'cadena o secuencia de escape no admitida.') }
   if (text.includes('${')) error(token, 'usa interpolación simple, por ejemplo "$nombre".')
+  let length = text.length
   return text.replace(/\$([A-Za-z_]\w*)/g, (original, name) => {
-    return String(read(valueOf(lookup(scope, name, token), token), token))
+    const replacement = String(read(valueOf(lookup(scope, name, token), token), token))
+    length += replacement.length - original.length
+    if (length > MAX_TEXT) error(token, 'el texto supera el límite de tamaño de la terminal.')
+    return replacement
   })
 }
 
@@ -289,7 +302,7 @@ function executor(functions) {
     if (++steps > 20000) error(token, 'se alcanzó el límite de pasos.')
   }
   function print(text, token) {
-    if (output.length + text.length > 20000) error(token, 'se alcanzó el límite de salida.')
+    if (output.length + text.length > MAX_TEXT) error(token, 'se alcanzó el límite de salida.')
     output += text
   }
 
@@ -318,7 +331,7 @@ function executor(functions) {
       if (token.text === '||') return bool(left, token) || bool(scalar(node.right, scope), token)
       return binary(token.text, left, scalar(node.right, scope), token)
     }
-    if (kind === 'if') return block(bool(scalar(node.condition, scope), token) ? node.yes : node.no, new Map(scope))
+    if (kind === 'if') return block(bool(scalar(node.condition, scope), token) ? node.yes : node.no, newScope(scope))
     const args = node.args.map(arg => evaluate(arg, scope))
     if (node.name === 'std.sys.Stdio.write_out' || node.name === 'dbg') {
       if (args.length !== 1) error(token, 'se esperaba un argumento.')
@@ -340,15 +353,20 @@ function executor(functions) {
       if (operation === 'len') return BigInt(new TextEncoder().encode(value).length)
       return value
     }
-    return call(node.name, args, token)
+    const borrowedArgs = args.map(value => {
+      if (typeof value !== 'string') return value
+      // An argument without a binding belongs to the calling block.
+      const owner = binding('texto temporal', value)
+      scope.locals.add(owner)
+      return reference(owner)
+    })
+    return call(node.name, borrowedArgs, token)
   }
 
   function block(statements, scope) {
-    const locals = new Set()
-
     // A block can transfer an owned string out as its result. A view keeps its original owner.
     function leave(value) {
-      if (value?.kind === stringReference && !value.view && locals.has(value.owner)) {
+      if (value?.kind === stringReference && !value.view && scope.locals.has(value.owner)) {
         return read(value, {line: 1})
       }
       return value
@@ -367,10 +385,10 @@ function executor(functions) {
           if (name.text === '_') continue
           const borrowed = assigned?.kind === stringReference && assigned.view
           const place = binding(name.text, borrowed ? {...assigned, view: name.text} : raw)
-          scope.set(name.text, place)
-          locals.add(place)
+          scope.bindings.set(name.text, place)
+          scope.locals.add(place)
         } else if (kind === 'set') {
-          const place = statement.op === '=' ? scope.get(name.text) : lookup(scope, name.text, name)
+          const place = statement.op === '=' ? scope.bindings.get(name.text) : lookup(scope, name.text, name)
           if (!place) error(name, `nombre desconocido «${name.text}».`)
           if (place.value?.kind === stringReference) error(name, `«${name.text}» es un préstamo de solo lectura.`)
           const assigned = scalar(value, scope)
@@ -387,8 +405,8 @@ function executor(functions) {
           const end = u64(scalar(statement.end, scope), token) + (statement.inclusive ? 1n : 0n)
           for (let index = start; index < end; index++) {
             tick(token)
-            const local = new Map(scope)
-            local.set(name.text, binding(name.text, index))
+            const local = newScope(scope)
+            local.bindings.set(name.text, binding(name.text, index))
             block(statement.body, local)
           }
         } else {
@@ -400,7 +418,7 @@ function executor(functions) {
       if (signal.kind === returned) signal.value = leave(signal.value)
       throw signal
     } finally {
-      for (const place of locals) invalidate(place, 'liberó')
+      for (const place of scope.locals) invalidate(place, 'liberó')
     }
   }
 
@@ -410,15 +428,15 @@ function executor(functions) {
     if (!fn) error(token, `función no disponible «${name}».`)
     if (args.length !== fn.parameters.length) error(token, 'cantidad de argumentos incorrecta.')
     if (depth >= 64) error(token, 'se alcanzó el límite de llamadas anidadas.')
-    const scope = new Map()
+    const scope = newScope()
     fn.parameters.forEach(({token: parameter, type}, index) => {
       const argument = args[index]
       const raw = read(argument, token)
       ensureType(raw, type, parameter)
       const parameterValue = type === 'str'
-        ? reference(argument?.kind === stringReference ? argument.owner : binding(parameter.text, raw), parameter.text)
+        ? reference(argument.owner, parameter.text)
         : raw
-      scope.set(parameter.text, binding(parameter.text, parameterValue))
+      scope.bindings.set(parameter.text, binding(parameter.text, parameterValue))
     })
     let result
     depth++
@@ -452,14 +470,19 @@ export function execute(source, command) {
   const runtime = executor(functions)
   if (command === 'check') return 'Sintaxis reconocida por el intérprete web.'
   if (command === 'run') {
-    runtime.call('main', [], {line: 1})
+    try {
+      runtime.call('main', [], {line: 1})
+    } catch (failure) {
+      failure.output = runtime.output
+      throw failure
+    }
     return runtime.output || '(El programa no imprimió texto.)'
   }
   if (command !== 'test') throw new Error('Comando no disponible.')
   if (!tests.length) return 'No hay pruebas. Añade un bloque test con una aserción.'
   const results = tests.map(({name, body}) => {
     try {
-      runtime.block(body, new Map())
+      runtime.block(body, newScope())
       return `✓ ${name}`
     } catch (failure) {
       return `✗ ${name}: ${failure.message ?? 'return fuera de una función.'}`

@@ -1,0 +1,21 @@
+namespace rangos
+
+fn sumar_pares(limite: u64) -> u64 {
+    let total = 0
+    for numero in 1..=limite {
+        if numero % 2 == 0 { total += numero }
+    }
+    total
+}
+
+pub fn main() {
+    dbg(sumar_pares(6))
+}
+
+test "suma dos cuatro y seis" {
+    assert sumar_pares(6) == 12
+}
+
+test "sin números en el rango" {
+    assert sumar_pares(0) == 0
+}

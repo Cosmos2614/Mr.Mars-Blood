@@ -1,5 +1,6 @@
 const prefix = 'mr-mars-blood-'
-const cacheName = prefix + '1'
+// Bump this version when the offline bundle changes.
+const cacheName = prefix + '2'
 const root = self.registration.scope
 const assets = new Set([
   './', '01-primer-programa.html', '02-valores-y-funciones.html',
@@ -31,12 +32,14 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return
   const url = new URL(event.request.url)
   url.search = ''
+  if (url.href === new URL('index.html', root).href) url.href = root
   if (!assets.has(url.href)) return
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
     try {
       const response = await fetch(event.request)
-      if (response.ok && response.type === 'basic') {
+      if (!response.ok) return (await cache.match(url.href)) ?? response
+      if (response.type === 'basic') {
         try { await cache.put(url.href, response.clone()) } catch { /* La red sigue disponible. */ }
       }
       return response

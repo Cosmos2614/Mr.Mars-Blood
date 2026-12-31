@@ -6,28 +6,23 @@ permalink: /terminal.html
 
 # Terminal de Blood
 
-Escribe código y ejecútalo aquí. Prueba a cambiar «Marte» por tu nombre y pulsa **Ejecutar**. El programa y su salida se procesan en tu navegador.
+Elige un ejemplo, cambia el código y pulsa **Ejecutar**. El programa y su salida se procesan en tu navegador.
 
 <form id="blood-terminal" class="blood-terminal">
-  <div class="terminal-actions">
-    <button type="button" id="blood-load-memory">Cargar reto de préstamos</button>
+  <div class="terminal-actions terminal-examples">
+    <label for="blood-example">Ejemplo</label>
+    <select id="blood-example">
+      {% for leccion in site.data.lecciones %}
+      <option value="{{ leccion.ejemplo }}">{{ leccion.titulo }}</option>
+      {% endfor %}
+      <option value="memoria">Reto de préstamos</option>
+    </select>
+    <button type="button" id="blood-reset">Restablecer ejemplo</button>
   </div>
   <label for="blood-source">Código Blood</label>
-  <textarea id="blood-source" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="12000" rows="15">namespace hola
-
-fn saludo(nombre: str) -&gt; str {
-    "Hola, $nombre"
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    let texto = saludo("Marte")
-    std.sys.Stdio.write_out("$texto\n")?
-}
-
-test "saluda" {
-    assert saludo("Blood") == "Hola, Blood"
-}
-</textarea>
+  {% capture saludo %}{% include ejemplos/saludo.blood %}{% endcapture %}
+  <textarea id="blood-source" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="12000" aria-describedby="blood-draft-help" rows="15">{{ saludo | escape }}</textarea>
+  <p id="blood-draft-help">Tus cambios se guardan en este navegador para cada ejemplo.</p>
   <div class="terminal-actions">
     <button type="submit" name="command" value="run">Ejecutar</button>
     <button type="submit" name="command" value="test">Probar</button>
@@ -41,29 +36,16 @@ test "saluda" {
 
 ## Reto de propiedad y préstamos
 
-Pulsa **Cargar reto de préstamos** y prueba el ejemplo. Quita el comentario de la línea `let _ = move nombre` y vuelve a pulsar **Ejecutar**. El intérprete te indica la línea donde intentas leer la vista y dónde se movió su propietario. Luego prueba a colocar el movimiento después de la última lectura.
+Elige **Reto de préstamos** y ejecuta el ejemplo. Quita el comentario de la línea `let _ = move nombre` y vuelve a pulsar **Ejecutar**. El intérprete te indica la línea donde intentas leer la vista y dónde se movió su propietario. Luego prueba a colocar el movimiento después de la última lectura.
 
-<template id="blood-memory-example">namespace memoria
+{% for leccion in site.data.lecciones %}
+{% assign archivo = leccion.ejemplo | prepend: 'ejemplos/' | append: '.blood' %}
+{% capture codigo %}{% include {{ archivo }} %}{% endcapture %}
+<template data-example="{{ leccion.ejemplo }}">{{ codigo | escape }}</template>
+{% endfor %}
+{% capture memoria %}{% include ejemplos/memoria.blood %}{% endcapture %}
+<template data-example="memoria">{{ memoria | escape }}</template>
 
-fn mas_larga(x: str, y: str) -&gt; view str {
-    if x.len() &gt;= y.len() { x } else { y }
-}
-
-fn longitud() -&gt; u64 {
-    let nombre = "orbit"
-    let vista = mas_larga(nombre, "sun")
-    // let _ = move nombre
-    vista.len()
-}
-
-pub fn main() {
-    dbg(longitud())
-}
-
-test "la vista mide cinco bytes" {
-    assert longitud() == 5
-}
-</template>
 
 ## Qué puedes practicar
 

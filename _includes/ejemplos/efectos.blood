@@ -1,0 +1,17 @@
+namespace efectos
+
+fn mensaje(puntos: u64) -> str {
+    "Puntos: $puntos"
+}
+
+fn mostrar(texto: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$texto\n")?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    mostrar(mensaje(7))
+}
+
+test "prepara el mensaje sin escribir en la terminal" {
+    assert mensaje(7) == "Puntos: 7"
+}

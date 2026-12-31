@@ -1,0 +1,21 @@
+namespace propiedad
+
+fn ver(texto: str) -> view str {
+    texto
+}
+
+fn longitud_copiada() -> u64 {
+    let original = "Marte"
+    let vista = ver(original)
+    let copia = vista.to_owned()
+    let _ = move original
+    copia.len()
+}
+
+pub fn main() {
+    dbg(longitud_copiada())
+}
+
+test "la copia sobrevive al movimiento" {
+    assert longitud_copiada() == 5
+}

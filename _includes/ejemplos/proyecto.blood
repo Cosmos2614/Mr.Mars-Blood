@@ -1,0 +1,29 @@
+namespace palabras
+
+fn elegir(primera: str, segunda: str) -> str {
+    if primera.len() == 0 && segunda.len() == 0 {
+        "Sin palabras"
+    } else {
+        if primera.len() >= segunda.len() {
+            primera.clone()
+        } else {
+            segunda.clone()
+        }
+    }
+}
+
+pub fn main() {
+    dbg(elegir("sol", "marte"))
+}
+
+test "elige la más larga" {
+    assert elegir("sol", "marte") == "marte"
+}
+
+test "conserva la primera en empate" {
+    assert elegir("sol", "luz") == "sol"
+}
+
+test "detecta entradas vacías" {
+    assert elegir("", "") == "Sin palabras"
+}
