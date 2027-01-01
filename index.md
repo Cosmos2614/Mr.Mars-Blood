@@ -17,11 +17,23 @@ permalink: /
 
 Sigue las seis lecciones en orden. Los ejemplos usan el subconjunto de Blood que ejecuta la terminal del curso, con la versión oficial **0.0.28** como referencia.
 
-<ol class="course-lessons">
-{% for item in site.data.lecciones %}
-  <li><a href="{{ item.ruta | relative_url }}">{{ item.titulo }}</a><p>{{ item.tema }}</p></li>
+{% assign modulos = site.data.lecciones | group_by: "modulo" %}
+{% assign numero = 1 %}
+{% for modulo in modulos %}
+<section class="course-module" aria-labelledby="modulo-{{ forloop.index }}">
+  <h3 id="modulo-{{ forloop.index }}">{{ modulo.name }}</h3>
+  <ol class="course-lessons" start="{{ numero }}">
+  {% for item in modulo.items %}
+    <li><a href="{{ item.ruta | relative_url }}">{{ item.titulo }}</a><p>{{ item.tema }}</p></li>
+  {% endfor %}
+  </ol>
+</section>
+{% assign numero = numero | plus: modulo.size %}
 {% endfor %}
-</ol>
+
+## Si un ejercicio falla
+
+[Consulta la guía de depuración](depurar.html) para interpretar errores de sintaxis, pruebas y préstamos.
 
 ## Otros cursos
 

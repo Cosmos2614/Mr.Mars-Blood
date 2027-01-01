@@ -47,6 +47,8 @@ Elige **Reto de préstamos** y ejecuta el ejemplo. Quita el comentario de la lí
 <template data-example="memoria">{{ memoria | escape }}</template>
 
 
+[¿Ves un error? Consulta la guía de depuración](depurar.html).
+
 ## Qué puedes practicar
 
 El intérprete web cubre un **subconjunto de Blood** para ejercicios iniciales: funciones, variables, `u64`, `bool`, `str`, condiciones `if`, bucles `for` sobre rangos, salida con `std.sys.Stdio.write_out` y pruebas con `test` y `assert`. Usa `$nombre` para interpolar una variable en una cadena.

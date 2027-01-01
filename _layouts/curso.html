@@ -29,6 +29,7 @@
       <p>En Chrome o Edge, abre el menú del navegador y busca <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
       <p>En iPhone o iPad, abre esta página en Safari y toca <strong>Compartir → Añadir a pantalla de inicio</strong>.</p>
     </aside>
+    {% if page.leccion %}<p class="lesson-position"><a href="{{ '/#temario' | relative_url }}">Temario</a> <span aria-hidden="true">/</span> Lección {{ page.leccion }} de {{ site.data.lecciones.size }}</p>{% endif %}
     {{ content }}
     {% if page.leccion %}{% include lessons-nav.html %}{% endif %}
   </main>

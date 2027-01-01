@@ -86,3 +86,8 @@ code, .blood-terminal textarea { font-family: Plex, ui-monospace, monospace }
   border-radius: .4rem;
 }
 #blood-draft-help { margin: 0 0 .75rem; color: #e4c9d1; font-size: .92em }
+
+.course-module h3 { margin: 0 0 .45rem; color: #ffcabf; font-size: 1.15rem }
+.course-module { padding: .8rem 1rem; margin-block: .9rem; border-inline-start: 3px solid #ae6875; background: #21181e; border-radius: .65rem }
+.course-module .course-lessons { margin: 0; padding-inline-start: 1.55rem }
+.lesson-position { color: #e4c9d1; font-size: .92em; margin: 0 0 1rem }

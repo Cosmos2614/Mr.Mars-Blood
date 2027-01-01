@@ -29,6 +29,12 @@ Empieza con dos entradas. Una cadena vacía representa la ausencia de palabra. S
 
 **Prueba un cambio.** Añade una prueba en la que solo la primera palabra esté vacía. Cuando pases al compilador oficial, amplía el programa a una colección y conserva estas reglas.
 
+## Completa el proyecto en tres pasos
+
+1. Ejecuta las pruebas tal como están. Comprueba qué caso cubre cada una.
+2. Añade el caso de la primera entrada vacía. Luego cambia `>=` por `>` deliberadamente y observa qué prueba falla. Vuelve a dejar la regla de empate como estaba.
+3. Explica qué parte habría que cambiar para aceptar una lista y qué pruebas convendría mantener. Para manejar listas con la biblioteca estándar, pasa al compilador oficial.
+
 ## Práctica
 
 Diseña la función que elige la palabra más larga. Define empates a favor de la primera y devuelve un resultado vacío si no hay entradas. Escribe una prueba por caso y explica si devolverás una vista o un valor propio. Para simplificar las primeras pruebas, usa palabras ASCII.

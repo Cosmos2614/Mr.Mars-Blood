@@ -29,6 +29,28 @@ Un rango es una secuencia de números. Aquí `1..=limite` incluye el límite. Po
 
 **Prueba un cambio.** Cambia `sumar_pares(6)` por `sumar_pares(5)` dentro de `main`. La prueba con seis sigue siendo válida. Predice qué números se sumarán y confirma que se obtiene `6`.
 
+## Elige entre tres opciones con `else if`
+
+Blood evalúa las condiciones de arriba abajo y ejecuta la primera rama que encaja. Copia este programa en la [terminal web](terminal.html?ejercicio=rangos) y prueba con `0`, `2` y `3`. El valor `0` cumple dos comparaciones, pero la primera rama tiene prioridad.
+
+```blood
+namespace clasificar
+
+fn etiqueta(n: u64) -> str {
+    if n == 0 { "cero" }
+    else if n < 3 { "menor que tres" }
+    else { "tres o más" }
+}
+
+pub fn main() {
+    dbg(etiqueta(2))
+}
+
+test "cero tiene su propia rama" {
+    assert etiqueta(0) == "cero"
+}
+```
+
 ## Práctica
 
 Sigue a mano el valor de `best` con los datos `[2, 5, 3]` y `d = 0`. Repite con una colección vacía y con `d = 7`. Después explica cómo cambiaría el algoritmo si solo quisieras usar el valor de reserva cuando la colección está vacía.

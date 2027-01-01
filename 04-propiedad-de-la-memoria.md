@@ -81,4 +81,12 @@ En el primer caso, `best` todavía consulta `name` en la aserción. El movimient
 
 </details>
 
+### Practica tres desenlaces
+
+| Cambio | Qué observar |
+| --- | --- |
+| Lee `vista.len()`, guarda la longitud y mueve el dueño después. | La longitud también es un valor y puede usarse después del movimiento. |
+| Mueve el dueño antes de leer la vista. | El diagnóstico relaciona las dos líneas. |
+| Obtén `vista.to_owned()` antes de mover el dueño. | La segunda cadena tiene su propio valor y sigue disponible. |
+
 La terminal comprueba los préstamos al ejecutar los caminos del ejercicio. El compilador oficial también analiza caminos que no se ejecutan en una prueba concreta. [Documentación oficial de Blood](https://blood-lang.org/#borrowing)

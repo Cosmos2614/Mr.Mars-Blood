@@ -51,3 +51,18 @@ test('mantiene la salida anterior si aparece un error', () => {
 test('indica dónde empezó un bloque sin cerrar', () => {
   assert.throws(() => execute('fn main() {\n  dbg(2)\n', 'check'), /Línea 3:.*abierto en la línea 1/)
 })
+
+test('else if ejecuta solo la primera rama que encaja', () => {
+  const code = `fn main() {
+    dbg(if true { 1 } else if 1 / 0 == 1 { 2 } else { 3 })
+    dbg(if false { 1 } else if true { 2 } else { 3 })
+    dbg(if false { 1 } else if false { 2 } else { 3 })
+  }`
+  assert.equal(execute(code, 'run'), '1\n2\n3\n')
+})
+
+test('cada prueba muestra su propia salida y los dos valores al fallar una igualdad', () => {
+  const code = `test "primera" { std.sys.Stdio.write_out("A")? }
+test "segunda" { std.sys.Stdio.write_out("B")? assert 4 == 6 }`
+  assert.equal(execute(code, 'test'), '✓ primera\nA\n✗ segunda: Línea 2: la aserción es falsa: se obtuvo 4 y se esperaba 6.\nB')
+})

@@ -168,7 +168,10 @@ class Parser {
     if (this.accept('if')) {
       const condition = this.expression()
       const yes = this.block()
-      const no = this.accept('else') ? this.block() : []
+      let no = []
+      if (this.accept('else')) {
+        no = this.next.text === 'if' ? [{kind: 'expression', value: this.primary()}] : this.block()
+      }
       return {kind: 'if', token, condition, yes, no}
     }
     if (this.accept('move')) return {kind: 'move', token, name: this.name().text}
@@ -397,7 +400,18 @@ function executor(functions) {
           place.value = statement.op === '=' ? assigned : binary(statement.op[0], place.value, assigned, name)
           place.moved = false
         } else if (kind === 'assert') {
-          if (!bool(scalar(value, scope), token)) error(token, 'la aserción es falsa.')
+          if (value.kind === 'binary' && value.token.text === '==') {
+            const actual = scalar(value.left, scope)
+            const expected = scalar(value.right, scope)
+            if (!binary('==', actual, expected, value.token)) {
+              const display = operand => typeof operand === 'string'
+                ? JSON.stringify(operand.slice(0, 60)) + (operand.length > 60 ? '…' : '')
+                : String(operand)
+              error(token, `la aserción es falsa: se obtuvo ${display(actual)} y se esperaba ${display(expected)}.`)
+            }
+          } else if (!bool(scalar(value, scope), token)) {
+            error(token, 'la aserción es falsa.')
+          }
         } else if (kind === 'return') {
           throw {kind: returned, value: value ? evaluate(value, scope) : undefined}
         } else if (kind === 'for') {
@@ -481,12 +495,16 @@ export function execute(source, command) {
   if (command !== 'test') throw new Error('Comando no disponible.')
   if (!tests.length) return 'No hay pruebas. Añade un bloque test con una aserción.'
   const results = tests.map(({name, body}) => {
+    const start = runtime.output.length
+    let result
     try {
       runtime.block(body, newScope())
-      return `✓ ${name}`
+      result = `✓ ${name}`
     } catch (failure) {
-      return `✗ ${name}: ${failure.message ?? 'return fuera de una función.'}`
+      result = `✗ ${name}: ${failure.message ?? 'return fuera de una función.'}`
     }
+    const log = runtime.output.slice(start).trimEnd()
+    return log ? result + '\n' + log : result
   })
-  return runtime.output + results.join('\n')
+  return results.join('\n')
 }
