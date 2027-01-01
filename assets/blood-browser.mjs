@@ -11,7 +11,7 @@ function error(token, message) {
 }
 
 function tokenize(source) {
-  const pattern = /(?<space>\s+|\/\/[^\n]*)|(?<string>"(?:[^"\\\n]|\\.)*")|(?<number>\d+(?:u64)?\b)|(?<name>[A-Za-z_]\w*)|(?<symbol>\.\.=|\.\.|->|==|!=|<=|>=|\|\||&&|\+=|-=|[{}():,.?=+*/%<>!\-])/y
+  const pattern = /(?<space>\s+|\/\/[^\n]*)|(?<string>"(?:[^"\\\n]|\\.)*")|(?<number>\d(?:_?\d)*(?:u64)?\b)|(?<name>[A-Za-z_]\w*)|(?<symbol>\.\.=|\.\.|->|==|!=|<=|>=|\|\||&&|\+=|-=|[{}():,.?=+*/%<>!\-])/y
   const tokens = []
   let line = 1
   while (pattern.lastIndex < source.length) {
@@ -87,8 +87,11 @@ class Parser {
       this.expect('fn')
       const name = this.name()
       this.expect('(')
+      const names = new Set()
       const parameters = this.list(')', () => {
         const token = this.name()
+        if (names.has(token.text)) error(token, `el parámetro «${token.text}» ya está declarado.`)
+        names.add(token.text)
         this.expect(':')
         return {token, type: this.type()}
       })
@@ -201,7 +204,7 @@ const returned = Symbol('return')
 const stringReference = Symbol('stringReference')
 
 function binding(name, value) {
-  return {name, value, version: 0, invalidation: null, moved: false}
+  return {name, value, version: {}, movedAt: null}
 }
 
 function reference(owner, view = null) {
@@ -212,7 +215,7 @@ function read(value, token) {
   if (value?.kind !== stringReference) return value
   const {owner, version, view} = value
   if (owner.version !== version) {
-    const changed = owner.invalidation
+    const changed = version.invalidation
     if (view && changed) {
       error(token, `la vista «${view}» todavía usa «${owner.name}», que se ${changed.action} en la línea ${changed.line}. Usa la vista antes o crea una copia con .to_owned().`)
     }
@@ -228,7 +231,7 @@ function newScope(parent) {
 function lookup(scope, name, token) {
   const place = scope.bindings.get(name)
   if (!place) error(token, `nombre desconocido «${name}».`)
-  if (place.moved) error(token, `«${name}» ya se movió en la línea ${place.invalidation.line}.`)
+  if (place.movedAt !== null) error(token, `«${name}» ya se movió en la línea ${place.movedAt}.`)
   return place
 }
 
@@ -242,8 +245,8 @@ function valueOf(place, token) {
 }
 
 function invalidate(place, action, token) {
-  place.version++
-  place.invalidation = token ? {action, line: token.line} : null
+  place.version.invalidation = token ? {action, line: token.line} : null
+  place.version = {}
 }
 
 function u64(value, token) {
@@ -315,7 +318,7 @@ function executor(functions) {
 
   function evaluate(node, scope) {
     const {token, kind} = node
-    if (kind === 'number') return u64(BigInt(token.text.replace(/u64$/, '')), token)
+    if (kind === 'number') return u64(BigInt(token.text.replace(/u64$/, '').replaceAll('_', '')), token)
     if (kind === 'string') return stringValue(token, scope)
     if (kind === 'bool') return node.value
     if (kind === 'name') return valueOf(lookup(scope, node.name, token), token)
@@ -324,7 +327,7 @@ function executor(functions) {
       if (place.value?.kind === stringReference) error(token, `«${node.name}» es un préstamo y no se puede mover.`)
       if (typeof place.value !== 'string') return place.value
       invalidate(place, 'movió', token)
-      place.moved = true
+      place.movedAt = token.line
       return place.value
     }
     if (kind === 'not') return !bool(scalar(node.value, scope), token)
@@ -336,7 +339,8 @@ function executor(functions) {
     }
     if (kind === 'if') return block(bool(scalar(node.condition, scope), token) ? node.yes : node.no, newScope(scope))
     const args = node.args.map(arg => evaluate(arg, scope))
-    if (node.name === 'std.sys.Stdio.write_out' || node.name === 'dbg') {
+    const debug = node.name === 'dbg' && !functions.has('dbg')
+    if (node.name === 'std.sys.Stdio.write_out' || debug) {
       if (args.length !== 1) error(token, 'se esperaba un argumento.')
       const value = read(args[0], token)
       if (node.name === 'std.sys.Stdio.write_out') {
@@ -344,6 +348,7 @@ function executor(functions) {
         print(value, token)
       } else {
         print(String(value) + '\n', token)
+        return args[0]
       }
       return
     }
@@ -398,7 +403,7 @@ function executor(functions) {
           if (typeof assigned !== typeof place.value) error(name, 'la asignación cambia el tipo del valor.')
           if (typeof place.value === 'string') invalidate(place, 'modificó', name)
           place.value = statement.op === '=' ? assigned : binary(statement.op[0], place.value, assigned, name)
-          place.moved = false
+          place.movedAt = null
         } else if (kind === 'assert') {
           if (value.kind === 'binary' && value.token.text === '==') {
             const actual = scalar(value.left, scope)
@@ -462,6 +467,7 @@ function executor(functions) {
     } finally {
       depth--
     }
+    if (!fn.type) return
     if (fn.type === 'view str') {
       if (result?.kind !== stringReference) error(token, 'una vista debe referirse a un texto existente fuera de la función.')
       ensureType(read(result, token), 'str', token)

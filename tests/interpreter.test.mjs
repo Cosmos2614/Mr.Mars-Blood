@@ -66,3 +66,35 @@ test('cada prueba muestra su propia salida y los dos valores al fallar una igual
 test "segunda" { std.sys.Stdio.write_out("B")? assert 4 == 6 }`
   assert.equal(execute(code, 'test'), '✓ primera\nA\n✗ segunda: Línea 2: la aserción es falsa: se obtuvo 4 y se esperaba 6.\nB')
 })
+
+test('dbg muestra el valor y devuelve el mismo valor para reutilizarlo', () => {
+  const code = 'fn main() { let n = dbg(3) dbg(n + 2) }'
+  assert.equal(execute(code, 'run'), '3\n5\n')
+})
+
+test('acepta los separadores de dígitos y comprueba el rango u64', () => {
+  const max = '18_446_744_073_709_551_615u64'
+  assert.equal(execute('fn main() { dbg(' + max + ') }', 'run'), '18446744073709551615\n')
+  assert.throws(() => execute('fn main() { dbg(' + max + ' + 1) }', 'run'), /fuera del rango u64/)
+})
+
+test('rechaza parámetros con el mismo nombre', () => {
+  assert.throws(() => execute('fn sumar(n: u64, n: u64) -> u64 { n }', 'check'), /parámetro «n» ya está declarado/)
+})
+
+test('conserva el primer movimiento que invalidó una vista aunque el nombre se reasigne', () => {
+  const code = `fn prestar(s: str) -> view str { s }
+fn main() {
+  let palabra = "marte"
+  let vista = prestar(palabra)
+  let otra = move palabra
+  palabra = "luna"
+  dbg(vista.len())
+}`
+  assert.throws(() => execute(code, 'run'), /Línea 7:.*se movió en la línea 5/)
+})
+
+test('una función sin tipo de retorno descarta el resultado final', () => {
+  const code = 'fn mostrar() { dbg(3) } fn main() { dbg(mostrar() == dbg(4) && false) }'
+  assert.throws(() => execute(code, 'run'), /los valores tienen tipos distintos/)
+})

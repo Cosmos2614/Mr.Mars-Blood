@@ -18,7 +18,7 @@ Abre [Valores, tipos y funciones en la terminal](terminal.html?ejercicio=valores
 
 ## Si se movió un valor que una vista todavía usa
 
-Abre el [reto de préstamos](terminal.html?ejercicio=memoria), descomenta `let _ = move nombre` y ejecuta el programa. Lee las dos líneas del diagnóstico: el movimiento del propietario y el uso de la vista. Guarda `vista.len()` antes de mover el texto si solo necesitas su longitud. Si necesitas el texto más adelante, crea una copia independiente con `.to_owned()`.
+Abre el [reto de préstamos](terminal.html?ejercicio=memoria), descomenta `let _ = move nombre` y ejecuta el programa. Localiza las dos líneas de código que menciona el diagnóstico: el movimiento del propietario y el uso de la vista. Guarda `vista.len()` antes de mover el texto si solo necesitas su longitud. Si necesitas el texto más adelante, crea una copia independiente con `.to_owned()`.
 
 ## Si no aparece ningún texto
 

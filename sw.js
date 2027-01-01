@@ -1,6 +1,6 @@
 const prefix = 'mr-mars-blood-'
 // Bump this version when the offline bundle changes.
-const cacheName = prefix + '3'
+const cacheName = prefix + '4'
 const root = self.registration.scope
 const assets = new Set([
   './', '01-primer-programa.html', '02-valores-y-funciones.html',

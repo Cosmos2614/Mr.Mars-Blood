@@ -58,11 +58,12 @@ function storageUnavailable() {
 
 function saveDraft() {
   const draft = editor.value
-  drafts.set(example, draft)
   try {
     if (draft === examples.get(example)) localStorage.removeItem(draftKey + example)
     else localStorage.setItem(draftKey + example, draft)
+    drafts.delete(example)
   } catch {
+    drafts.set(example, draft)
     storageUnavailable()
   }
 }
